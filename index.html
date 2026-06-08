@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>送貨大作戰</title>
+  <link rel="stylesheet" href="style.css?v=20260530-rules2">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img class="game-mark" src="assets/delivery-van.svg" alt="">
+        <div>
+          <p class="eyebrow">Delivery Board Game</p>
+          <h1>送貨大作戰</h1>
+        </div>
+      </div>
+      <div id="roomBadge" class="room-badge hidden">
+        <span>房號</span>
+        <strong id="roomCode"></strong>
+        <button id="leaveRoom" class="secondary compact" type="button">離開</button>
+      </div>
+    </header>
+
+    <p id="message" class="message hidden" role="status"></p>
+
+    <section id="entryView" class="entry setup-entry">
+      <div id="localSetupPanel" class="entry-panel setup-panel">
+        <p class="section-tag">本機對戰</p>
+        <h2>開局設定</h2>
+        <fieldset class="player-count-field">
+          <legend>選擇人數</legend>
+          <label><input type="radio" name="playerCount" value="2">2 人</label>
+          <label><input type="radio" name="playerCount" value="3">3 人</label>
+          <label><input type="radio" name="playerCount" value="4" checked>4 人</label>
+        </fieldset>
+        <div id="playerNameFields" class="name-fields" aria-label="玩家名稱"></div>
+        <button id="startLocalSetup" type="button">開始遊戲</button>
+      </div>
+      <div class="online-entry">
+        <div class="entry-panel">
+          <h2>建立線上房間</h2>
+          <label for="createName">玩家名稱</label>
+          <input id="createName" maxlength="20" autocomplete="nickname" placeholder="輸入你的名稱">
+          <button id="createRoom" type="button">建立房間</button>
+        </div>
+        <div class="entry-panel">
+          <h2>加入線上房間</h2>
+          <label for="joinName">玩家名稱</label>
+          <input id="joinName" maxlength="20" autocomplete="nickname" placeholder="輸入你的名稱">
+          <label for="joinCode">房號</label>
+          <input id="joinCode" maxlength="6" autocomplete="off" placeholder="例如 K7T9MP">
+          <button id="joinRoom" type="button">加入房間</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="lobbyView" class="lobby hidden">
+      <div class="lobby-head">
+        <div>
+          <p class="section-tag">等待玩家</p>
+          <h2>玩家名單</h2>
+        </div>
+        <button id="startGame" type="button">開始遊戲</button>
+      </div>
+      <div id="lobbyPlayers" class="lobby-players"></div>
+      <p id="lobbyHint" class="hint"></p>
+    </section>
+
+    <section id="gameView" class="game-view hidden">
+      <div class="play-layout">
+        <section class="board-panel" aria-label="送貨大作戰地圖">
+          <section class="turn-card board-turn-card">
+            <article class="turn-column current-turn">
+              <p class="panel-title">目前回合</p>
+              <div class="turn-row">
+                <div id="activeAvatar" class="avatar red">A</div>
+                <div class="turn-lines">
+                  <h2 id="turnPlayer">玩家 A</h2>
+                  <p id="turnPosition" class="turn-note">起點</p>
+                  <p id="turnAction" class="turn-note">擲骰並前進吧！</p>
+                </div>
+              </div>
+            </article>
+            <article class="turn-column previous-turn">
+              <p class="panel-title">上一回合</p>
+              <div class="turn-row">
+                <div id="previousAvatar" class="avatar muted">-</div>
+                <div class="turn-lines">
+                  <h2 id="previousPlayer">尚無紀錄</h2>
+                  <p id="previousPosition" class="turn-note">-</p>
+                  <p id="previousAction" class="turn-note">等待第一位玩家擲骰</p>
+                </div>
+                <div id="previousVisual" class="event-visual empty" aria-hidden="true"></div>
+              </div>
+            </article>
+          </section>
+          <div id="board" class="map-board"></div>
+        </section>
+
+        <aside class="side-panel">
+          <section id="players" class="players-panel" aria-label="玩家狀態"></section>
+
+          <section class="activity-card">
+            <h2>遊戲紀錄</h2>
+            <ol id="log" class="log"></ol>
+          </section>
+
+          <section class="rules-card">
+            <h2>規則摘要</h2>
+            <div class="rules-grid">
+              <p><span class="rule-icon coin"></span><strong>兩枚金幣</strong>獲得 2 元</p>
+              <p><span class="rule-icon box"></span><strong>貨物</strong>獲得 1 件貨物</p>
+              <p><span class="rule-icon trade"></span><strong>交貨</strong>花 1 件貨物與 1 元，獲得 1 分</p>
+              <p><span class="rule-icon gas"></span><strong>加油站</strong>再擲一次骰子</p>
+              <p><span class="rule-icon jail"></span><strong>監獄</strong>失去 2 元，回到起點，下回合暫停</p>
+              <p><span class="rule-icon thief"></span><strong>扒手</strong>錢變為 0 元</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="victoryOverlay" class="victory-overlay hidden" aria-live="polite" aria-modal="true" role="dialog">
+      <div class="confetti-layer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="victory-card">
+        <p class="victory-kicker">遊戲結束</p>
+        <div id="victoryTruck" class="victory-truck" aria-hidden="true"></div>
+        <h2 id="victoryTitle">玩家獲勝！</h2>
+        <p id="victorySummary" class="victory-summary">完成 10 次交貨</p>
+        <div class="victory-cargo" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <button id="victoryRestart" type="button">重新開始</button>
+      </div>
+    </section>
+  </main>
+  <script src="script.js?v=20260529-map2"></script>
+</body>
+</html>
